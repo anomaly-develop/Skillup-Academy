@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuthMahasiswa } from "../hooks/useAuthMahasiswa";
 import { MenuIcon } from "./icons";
 
 const NAV = [
@@ -11,6 +13,7 @@ const NAV = [
 
 export default function Header() {
   const [buka, setBuka] = useState(false);
+  const { sesi } = useAuthMahasiswa();
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
@@ -29,7 +32,16 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a href="#daftar-kelas" className="btn btn-primary btn-sm hidden sm:inline-flex">
+          {sesi ? (
+            <Link to="/dashboard-mahasiswa" className="btn btn-primary btn-sm hidden sm:inline-flex">
+              Dashboard
+            </Link>
+          ) : (
+            <Link to="/login" className="btn btn-primary btn-sm hidden sm:inline-flex">
+              Masuk
+            </Link>
+          )}
+          <a href="#daftar-kelas" className="btn btn-ghost btn-sm hidden sm:inline-flex">
             Daftar Kelas
           </a>
           <button
@@ -55,6 +67,15 @@ export default function Header() {
           <a href="#daftar-kelas" onClick={() => setBuka(false)} className="btn btn-primary mt-4">
             Daftar Kelas
           </a>
+          {sesi ? (
+            <Link to="/dashboard-mahasiswa" onClick={() => setBuka(false)} className="btn btn-ghost mt-3">
+              Dashboard
+            </Link>
+          ) : (
+            <Link to="/login" onClick={() => setBuka(false)} className="btn btn-ghost mt-3">
+              Masuk
+            </Link>
+          )}
         </nav>
       </div>
     </header>
