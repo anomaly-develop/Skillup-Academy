@@ -41,6 +41,13 @@ export default function Header() {
               Masuk
             </Link>
           )}
+          <Link
+            to="/login-tentor"
+            className="btn btn-ghost btn-sm hidden md:inline-flex"
+            title="Masuk sebagai tentor"
+          >
+            Tentor
+          </Link>
           <a href="#daftar-kelas" className="btn btn-ghost btn-sm hidden sm:inline-flex">
             Daftar Kelas
           </a>
@@ -76,6 +83,9 @@ export default function Header() {
               Masuk
             </Link>
           )}
+          <Link to="/login-tentor" onClick={() => setBuka(false)} className="btn btn-ghost mt-3">
+            Masuk Tentor
+          </Link>
         </nav>
       </div>
     </header>

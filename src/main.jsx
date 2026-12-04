@@ -6,6 +6,10 @@ import App from "./App.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import LoginMahasiswa from "./pages/LoginMahasiswa.jsx";
 import DashboardMahasiswa from "./pages/DashboardMahasiswa.jsx";
+import LoginTentor from "./pages/LoginTentor.jsx";
+import DashboardTentor from "./pages/DashboardTentor.jsx";
+import { useAuthMahasiswa } from "./hooks/useAuthMahasiswa";
+import { useAuthTentor } from "./hooks/useAuthTentor";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -16,8 +20,17 @@ createRoot(document.getElementById("root")).render(
         <Route
           path="/dashboard-mahasiswa"
           element={
-            <RequireAuth>
+            <RequireAuth useAuth={useAuthMahasiswa} tujuan="/login">
               <DashboardMahasiswa />
+            </RequireAuth>
+          }
+        />
+        <Route path="/login-tentor" element={<LoginTentor />} />
+        <Route
+          path="/dashboard-tentor"
+          element={
+            <RequireAuth useAuth={useAuthTentor} tujuan="/login-tentor">
+              <DashboardTentor />
             </RequireAuth>
           }
         />
