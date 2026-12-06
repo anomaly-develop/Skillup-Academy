@@ -129,14 +129,9 @@ export function useAuthMahasiswa() {
     }
   }, []);
 
-  const loginDemo = useCallback(() => ({
-    ok: false,
-    error: "Akun demo belum tersedia melalui backend.",
-  }), []);
-
   const logout = useCallback(() => {
     setSesi(null);
   }, []);
 
-  return { sesi, login, daftar, logout, loginDemo };
+  return { sesi, login, daftar, logout };
 }

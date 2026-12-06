@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { emailValid } from "../utils/validasi";
 
-const KEY_AKUN = "skillup:akun-tentor";
 const KEY_SESI = "skillup:sesi-tentor";
+const KEY_TOKEN = "skillup:token-tentor";
 
-const DEMO = {
-  nama: "Andira Putri",
-  email: "tentor@skillup.academy",
-  password: "demopassword",
-  mentorId: "andira",
-};
+const API_URL = import.meta.env.VITE_API_URL;
 
 const bacaJSON = (key, fallback) => {
   try {
@@ -20,82 +15,106 @@ const bacaJSON = (key, fallback) => {
   }
 };
 
-const tulisJSON = (key, nilai) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(nilai));
-  } catch {
-    /* penyimpanan tidak tersedia */
+async function requestAPI(endpoint, data) {
+  if (!API_URL) {
+    throw new Error("Alamat backend belum dikonfigurasi.");
   }
-};
+
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+
+  const hasil = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(hasil.message || hasil.error || "Permintaan gagal. Coba lagi.");
+  }
+
+  return hasil;
+}
 
 export function useAuthTentor() {
-  const [akun, setAkun] = useState(() => bacaJSON(KEY_AKUN, []));
   const [sesi, setSesi] = useState(() => bacaJSON(KEY_SESI, null));
 
   useEffect(() => {
-    tulisJSON(KEY_AKUN, akun);
-  }, [akun]);
-
-  useEffect(() => {
-    tulisJSON(KEY_SESI, sesi);
+    if (sesi) {
+      localStorage.setItem(KEY_SESI, JSON.stringify(sesi));
+    } else {
+      localStorage.removeItem(KEY_SESI);
+      localStorage.removeItem(KEY_TOKEN);
+    }
   }, [sesi]);
 
-  const bukaSesi = useCallback((a) => {
-    const rec = {
-      nama: a.nama,
-      email: a.email,
-      mentorId: a.mentorId,
-      masukPada: new Date().toISOString(),
-    };
-    setSesi(rec);
-    return { ok: true };
+  const login = useCallback(async ({ email, password }) => {
+    const e = (email || "").trim().toLowerCase();
+
+    if (!e) return { ok: false, error: "Email wajib diisi." };
+    if (!emailValid(e)) return { ok: false, error: "Format email tidak valid." };
+    if (!password || password.length < 6) {
+      return { ok: false, error: "Password minimal 6 karakter." };
+    }
+
+    try {
+      const hasil = await requestAPI("/auth/tentor/login", { email: e, password });
+      const user = hasil.user || hasil.data?.user || hasil.data || hasil;
+      const token = hasil.token || hasil.data?.token;
+
+      if (token) localStorage.setItem(KEY_TOKEN, token);
+
+      setSesi({
+        nama: user.nama || user.nama_lengkap || user.name || "",
+        email: user.email || e,
+        mentorId: user.mentorId || user.mentor_id || null,
+        masukPada: new Date().toISOString(),
+      });
+
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
   }, []);
 
-  const login = useCallback(
-    ({ email, password }) => {
-      const e = (email || "").trim().toLowerCase();
-      if (!e) return { ok: false, error: "Email wajib diisi." };
-      if (!emailValid(e)) return { ok: false, error: "Format email tidak valid." };
-      if (!password) return { ok: false, error: "Password wajib diisi." };
-      if (password.length < 6) return { ok: false, error: "Password minimal 6 karakter." };
+  const daftar = useCallback(async ({ nama, email, password, mentorId }) => {
+    const n = (nama || "").trim();
+    const e = (email || "").trim().toLowerCase();
 
-      const ditemukan = akun.find((a) => a.email.toLowerCase() === e);
-      if (!ditemukan) return { ok: false, error: "Akun tentor tidak ditemukan. Daftar dulu atau gunakan akun demo." };
-      if (ditemukan.password !== password) return { ok: false, error: "Password salah." };
+    if (!n) return { ok: false, error: "Nama lengkap wajib diisi." };
+    if (!e) return { ok: false, error: "Email wajib diisi." };
+    if (!emailValid(e)) return { ok: false, error: "Format email tidak valid." };
+    if (!password || password.length < 6) {
+      return { ok: false, error: "Password minimal 6 karakter." };
+    }
+    if (!mentorId) return { ok: false, error: "Silakan pilih identitas mentor." };
 
-      return bukaSesi(ditemukan);
-    },
-    [akun, bukaSesi]
-  );
+    try {
+      const hasil = await requestAPI("/auth/tentor/register", {
+        nama: n,
+        email: e,
+        password,
+        mentorId,
+      });
 
-  const daftar = useCallback(
-    ({ nama, email, password, mentorId }) => {
-      const n = (nama || "").trim();
-      const e = (email || "").trim().toLowerCase();
-      if (!n) return { ok: false, error: "Nama lengkap wajib diisi." };
-      if (!e) return { ok: false, error: "Email wajib diisi." };
-      if (!emailValid(e)) return { ok: false, error: "Format email tidak valid." };
-      if (!password || password.length < 6) return { ok: false, error: "Password minimal 6 karakter." };
-      if (!mentorId) return { ok: false, error: "Silakan pilih identitas mentor." };
-      if (akun.some((a) => a.email.toLowerCase() === e))
-        return { ok: false, error: "Email sudah terdaftar. Gunakan masuk." };
+      const token = hasil.token || hasil.data?.token;
+      if (token) localStorage.setItem(KEY_TOKEN, token);
 
-      const baru = { nama: n, email: e, password, mentorId };
-      setAkun((list) => [...list, baru]);
-      return bukaSesi(baru);
-    },
-    [akun, bukaSesi]
-  );
+      const user = hasil.user || hasil.data?.user || hasil.data || hasil;
 
-  const loginDemo = useCallback(() => {
-    const existing = akun.find((a) => a.email.toLowerCase() === DEMO.email);
-    if (existing) return bukaSesi(existing);
-    const baru = { ...DEMO };
-    setAkun((list) => [...list, baru]);
-    return bukaSesi(baru);
-  }, [akun, bukaSesi]);
+      setSesi({
+        nama: user.nama || user.nama_lengkap || user.name || n,
+        email: user.email || e,
+        mentorId: user.mentorId || user.mentor_id || mentorId,
+        masukPada: new Date().toISOString(),
+      });
+
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
+  }, []);
 
   const logout = useCallback(() => setSesi(null), []);
 
-  return { sesi, login, daftar, logout, loginDemo };
+  return { sesi, login, daftar, logout };
 }

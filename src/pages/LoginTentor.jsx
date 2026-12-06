@@ -10,7 +10,7 @@ export default function LoginTentor() {
   const [mode, setMode] = useState("masuk");
   const [v, setV] = useState(KOSONG);
   const [err, setErr] = useState({});
-  const { login, daftar, loginDemo } = useAuthTentor();
+  const { login, daftar } = useAuthTentor();
   const navigate = useNavigate();
 
   const ubah = (k) => (e) => {
@@ -24,18 +24,9 @@ export default function LoginTentor() {
     setErr({});
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const hasil = mode === "masuk" ? login(v) : daftar(v);
-    if (!hasil.ok) {
-      setErr({ umum: hasil.error });
-      return;
-    }
-    navigate("/dashboard-tentor", { replace: true });
-  };
-
-  const demo = () => {
-    const hasil = loginDemo();
+    const hasil = mode === "masuk" ? await login(v) : await daftar(v);
     if (!hasil.ok) {
       setErr({ umum: hasil.error });
       return;
@@ -197,20 +188,10 @@ export default function LoginTentor() {
                   {mode === "masuk" ? "Masuk" : "Daftar & Masuk"}
                 </button>
                 <p className="font-mono text-[11px] uppercase tracking-wider text-ink/45">
-                  Autentikasi simulasi
+                  Autentikasi aman
                 </p>
               </div>
             </form>
-
-            <div className="mt-6 border-t border-line pt-5">
-              <button type="button" className="btn btn-ghost w-full" onClick={demo}>
-                Masuk sebagai tentor demo
-              </button>
-              <p className="helper mt-3">
-                Akun demo: <span className="font-mono">tentor@skillup.academy</span> · password{" "}
-                <span className="font-mono">demopassword</span>
-              </p>
-            </div>
           </div>
 
           <p className="mt-6 text-center text-sm text-ink/60">

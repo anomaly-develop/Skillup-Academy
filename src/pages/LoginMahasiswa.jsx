@@ -10,7 +10,7 @@ export default function LoginMahasiswa() {
   const [v, setV] = useState(KOSONG);
   const [err, setErr] = useState({});
   const [pesan, setPesan] = useState("");
-  const { login, daftar, loginDemo } = useAuthMahasiswa();
+  const { login, daftar } = useAuthMahasiswa();
   const navigate = useNavigate();
 
   const ubah = (k) => (e) => {
@@ -26,31 +26,20 @@ export default function LoginMahasiswa() {
     setPesan("");
   };
 
-  
-const submit = async (e) => {
-  e.preventDefault();
+  const submit = async (e) => {
+    e.preventDefault();
 
-  const hasil =
-    mode === "masuk"
-      ? await login(v)
-      : await daftar(v);
+    const hasil =
+      mode === "masuk"
+        ? await login(v)
+        : await daftar(v);
 
-  if (!hasil.ok) {
-    setPesan("");
-    setErr({ umum: hasil.error });
-    return;
-  }
-
-  navigate("/dashboard-mahasiswa", { replace: true });
-};
-
-
-  const demo = () => {
-    const hasil = loginDemo();
     if (!hasil.ok) {
+      setPesan("");
       setErr({ umum: hasil.error });
       return;
     }
+
     navigate("/dashboard-mahasiswa", { replace: true });
   };
 
@@ -179,7 +168,7 @@ const submit = async (e) => {
                   {mode === "masuk" ? "Masuk" : "Daftar & Masuk"}
                 </button>
                 <p className="font-mono text-[11px] uppercase tracking-wider text-ink/45">
-                  Autentikasi simulasi
+                  Autentikasi aman
                 </p>
               </div>
 
@@ -189,16 +178,6 @@ const submit = async (e) => {
                 </p>
               )}
             </form>
-
-            <div className="mt-6 border-t border-line pt-5">
-              <button type="button" className="btn btn-ghost w-full" onClick={demo}>
-                Masuk sebagai mahasiswa demo
-              </button>
-              <p className="helper mt-3">
-                Akun demo: <span className="font-mono">demo@skillup.academy</span> · password{" "}
-                <span className="font-mono">demopassword</span>
-              </p>
-            </div>
           </div>
         </div>
       </main>
