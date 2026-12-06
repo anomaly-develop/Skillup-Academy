@@ -26,16 +26,24 @@ export default function LoginMahasiswa() {
     setPesan("");
   };
 
-  const submit = (e) => {
-    e.preventDefault();
-    const hasil = mode === "masuk" ? login(v) : daftar(v);
-    if (!hasil.ok) {
-      setPesan("");
-      setErr({ umum: hasil.error });
-      return;
-    }
-    navigate("/dashboard-mahasiswa", { replace: true });
-  };
+  
+const submit = async (e) => {
+  e.preventDefault();
+
+  const hasil =
+    mode === "masuk"
+      ? await login(v)
+      : await daftar(v);
+
+  if (!hasil.ok) {
+    setPesan("");
+    setErr({ umum: hasil.error });
+    return;
+  }
+
+  navigate("/dashboard-mahasiswa", { replace: true });
+};
+
 
   const demo = () => {
     const hasil = loginDemo();
