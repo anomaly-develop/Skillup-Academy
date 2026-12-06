@@ -1,39 +1,65 @@
 import { KELAS } from "../data/kelas";
-import { MENTOR, inisial } from "../data/mentor";
+import { MENTOR } from "../data/mentor";
 import { pad2 } from "../utils/validasi";
 
 function MentorCard({ mentor, onProfil }) {
   const jumlahKelas = KELAS.filter((k) => k.mentorId === mentor.id).length;
+  const pendidikan = mentor.riwayat?.pendidikan?.[0] || "";
 
   return (
-    <article className="card flex flex-col p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h3 className="text-lg font-bold">{mentor.nama}</h3>
-          <p className="font-mono text-xs uppercase tracking-wider text-brand">{mentor.bidang}</p>
-        </div>
-        <span className="font-mono text-3xl font-bold text-ink/10" aria-hidden="true">
-          {inisial(mentor.nama)}
-        </span>
+    <article className="card flex flex-col">
+      <div className="relative h-48 shrink-0 overflow-hidden border-b border-line bg-ink/[0.04]">
+        {mentor.foto ? (
+          <img
+            src={mentor.foto}
+            alt={`Foto ${mentor.nama}`}
+            width={768}
+            height={1024}
+            loading="lazy"
+            className="h-full w-full object-cover object-top"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center font-mono text-4xl font-bold text-ink/15" aria-hidden="true">
+            {mentor.nama
+              .split(" ")
+              .map((w) => w[0])
+              .join("")}
+          </div>
+        )}
+        <span className="chip absolute bottom-3 left-3 bg-white/95">{mentor.bidang}</span>
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-ink/65">{mentor.bio}</p>
-      <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-line pt-4 text-center">
-        <div>
-          <dt className="text-[11px] uppercase tracking-wide text-ink/50">Kelas</dt>
-          <dd className="font-mono text-lg font-semibold">{pad2(jumlahKelas)}</dd>
-        </div>
-        <div>
-          <dt className="text-[11px] uppercase tracking-wide text-ink/50">Pengalaman</dt>
-          <dd className="font-mono text-lg font-semibold">{pad2(mentor.pengalamanTahun)} th</dd>
-        </div>
-        <div>
-          <dt className="text-[11px] uppercase tracking-wide text-ink/50">Status</dt>
-          <dd className="font-mono text-lg font-semibold text-brand">Aktif</dd>
-        </div>
-      </dl>
-      <button type="button" className="btn btn-ghost btn-sm mt-5" onClick={() => onProfil(mentor.id)}>
-        Lihat Profil
-      </button>
+
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-lg font-bold">{mentor.nama}</h3>
+        {pendidikan && (
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-ink/50">{pendidikan}</p>
+        )}
+        <p className="mt-3 text-sm leading-relaxed text-ink/65">{mentor.bio}</p>
+
+        {mentor.riwayat?.pengalaman?.[0] && (
+          <p className="mt-3 border-l-2 border-brand/40 pl-3 text-sm text-ink/65">
+            {mentor.riwayat.pengalaman[0]}
+          </p>
+        )}
+
+        <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-line pt-4 text-center">
+          <div>
+            <dt className="text-[11px] uppercase tracking-wide text-ink/50">Kelas</dt>
+            <dd className="font-mono text-lg font-semibold">{pad2(jumlahKelas)}</dd>
+          </div>
+          <div>
+            <dt className="text-[11px] uppercase tracking-wide text-ink/50">Pengalaman</dt>
+            <dd className="font-mono text-lg font-semibold">{pad2(mentor.pengalamanTahun)} th</dd>
+          </div>
+          <div>
+            <dt className="text-[11px] uppercase tracking-wide text-ink/50">Status</dt>
+            <dd className="font-mono text-lg font-semibold text-brand">Aktif</dd>
+          </div>
+        </dl>
+        <button type="button" className="btn btn-ghost btn-sm mt-5" onClick={() => onProfil(mentor.id)}>
+          Lihat Profil
+        </button>
+      </div>
     </article>
   );
 }
