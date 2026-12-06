@@ -1,6 +1,7 @@
 import { LABEL_FORMAT, LABEL_LEVEL, kategoriDariSlug } from "../data/kategori";
 import { mentorDariId } from "../data/mentor";
 import { formatRupiah } from "../utils/validasi";
+import IlustrasiKelas from "./IlustrasiKelas";
 
 export default function KelasCard({ kelas, onDetail, onDaftar }) {
   const mentor = mentorDariId(kelas.mentorId);
@@ -8,12 +9,12 @@ export default function KelasCard({ kelas, onDetail, onDaftar }) {
 
   return (
     <article className="card flex flex-col">
-      <div className="relative flex h-36 items-end justify-between border-b border-line bg-ink/[0.04] px-4 pb-3">
-        <span className="font-mono text-4xl font-bold text-ink/15" aria-hidden="true">
-          {kat?.glyph}
+      <div className="relative h-36 shrink-0 overflow-hidden border-b border-line bg-ink/[0.04]">
+        <IlustrasiKelas kelasId={kelas.id} />
+        <span className="absolute right-4 top-3 z-10 font-mono text-xs text-ink/40">
+          {String(kelas.id).padStart(2, "0")}
         </span>
-        <span className="absolute right-4 top-3 font-mono text-xs text-ink/40">{String(kelas.id).padStart(2, "0")}</span>
-        <span className="chip">{kat?.nama}</span>
+        <span className="chip absolute bottom-3 left-4 z-10 shadow-sm">{kat?.nama}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-bold leading-snug">{kelas.nama}</h3>

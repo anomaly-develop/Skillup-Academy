@@ -3,6 +3,7 @@ import { LABEL_FORMAT, LABEL_LEVEL, kategoriDariSlug } from "../data/kategori";
 import { mentorDariId } from "../data/mentor";
 import { emailValid, formatRupiah } from "../utils/validasi";
 import ErrMsg from "./ErrMsg";
+import IlustrasiKelas from "./IlustrasiKelas";
 import { CheckIcon } from "./icons";
 
 function FormCepat({ onDaftarCepat }) {
@@ -63,6 +64,10 @@ export default function ModalDetailKelas({ kelas, onDaftarCepat }) {
 
   return (
     <div>
+      <div className="relative mb-5 h-40 overflow-hidden border border-line bg-ink/[0.04]">
+        <IlustrasiKelas kelasId={kelas.id} />
+        <span className="absolute bottom-3 left-4 z-10 chip">{kategoriDariSlug(kelas.kategori)?.nama}</span>
+      </div>
       <div className="flex flex-wrap gap-2">
         <span className="chip">{LABEL_LEVEL[kelas.level]}</span>
         <span className="chip">{LABEL_FORMAT[kelas.format]}</span>
