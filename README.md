@@ -1,5 +1,6 @@
 # Skillup Academy
 
+LINK REPO BACKEND : https://github.com/haikalbuchari/Skillup-Academy-be
 Landing page + form pendaftaran kelas & mentor, dibangun dengan React 19, Vite 7, dan Tailwind CSS 4.
 
 Kelompok Satu Hari Di Hidup Saya
