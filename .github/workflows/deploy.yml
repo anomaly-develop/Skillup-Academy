@@ -31,7 +31,9 @@ jobs:
         run: npm ci
 
       - name: Build
-        run: npm run build
+  run: npm run build
+  env:
+    VITE_API_URL: https://skillup-academy-be-git-main-rendez6.vercel.app/api
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
