@@ -16,7 +16,7 @@ function MentorCard({ mentor, onProfil }) {
             width={768}
             height={1024}
             loading="lazy"
-            className="h-full w-full object-cover object-top"
+            className="h-full w-full object-cover object-[center_28%]"
           />
         ) : (
           <div className="flex h-full items-center justify-center font-mono text-4xl font-bold text-ink/15" aria-hidden="true">

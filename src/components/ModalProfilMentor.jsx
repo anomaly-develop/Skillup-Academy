@@ -30,7 +30,7 @@ export default function ModalProfilMentor({ mentor }) {
             alt={`Foto ${mentor.nama}`}
             width={96}
             height={96}
-            className="h-24 w-24 shrink-0 border border-line object-cover object-top"
+            className="h-24 w-24 shrink-0 border border-line object-cover object-[center_22%]"
           />
         )}
         <div className="min-w-40 flex-1">
