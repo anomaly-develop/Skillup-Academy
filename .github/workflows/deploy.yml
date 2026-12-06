@@ -1,9 +1,10 @@
-```yaml
+
 name: Deploy ke GitHub Pages
 
 'on':
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -54,4 +55,3 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
-```
