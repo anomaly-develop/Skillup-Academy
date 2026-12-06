@@ -1,3 +1,4 @@
+```yaml
 name: Deploy ke GitHub Pages
 
 on:
@@ -32,8 +33,8 @@ jobs:
 
       - name: Build
         run: npm run build
-       env:
-  VITE_API_URL: https://skillup-academy-be.vercel.app/api
+        env:
+          VITE_API_URL: https://skillup-academy-be.vercel.app/api
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -53,3 +54,4 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+```
